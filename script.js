@@ -1,4 +1,59 @@
+// 10주차: 내비게이션 UI와 정보 탐색
+const navLinks = document.querySelectorAll(".main-nav a");
+const filterButtons = document.querySelectorAll(".filter-button");
+let currentFilter = "all";
+const menuToggle = document.querySelector("#menu-toggle");
+const mainNav = document.querySelector("#main-nav");
 
+// 주소의 hash와 같은 메뉴 하나에만 현재 위치를 표시합니다.
+function updateCurrentNav() {
+  const currentHash = window.location.hash || navLinks[0].getAttribute("href");
+
+  navLinks.forEach(function (link) {
+    const isCurrent = link.getAttribute("href") === currentHash;
+    link.classList.toggle("is-current", isCurrent);
+
+    if (isCurrent) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+}
+
+window.addEventListener("hashchange", updateCurrentNav);
+updateCurrentNav();
+
+// 누른 필터 버튼 하나만 선택 상태로 바꾸고 목록을 다시 그립니다.
+filterButtons.forEach(function (button) {
+  button.addEventListener("click", function () {
+    currentFilter = button.dataset.filter;
+
+    filterButtons.forEach(function (item) {
+      const isActive = item === button;
+      item.classList.toggle("is-active", isActive);
+      item.setAttribute("aria-pressed", String(isActive));
+    });
+
+    renderMyQuestions();
+  });
+});
+
+// 모바일 메뉴: 열림 상태, 버튼 문구, aria-expanded를 한 번에 바꿉니다.
+menuToggle.addEventListener("click", function () {
+  const isOpen = mainNav.classList.toggle("is-open");
+  menuToggle.textContent = isOpen ? "메뉴 닫기" : "메뉴 열기";
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+});
+
+// 메뉴를 고르면 이동은 그대로 하고 모바일 메뉴는 닫습니다.
+navLinks.forEach(function (link) {
+  link.addEventListener("click", function () {
+    mainNav.classList.remove("is-open");
+    menuToggle.textContent = "메뉴 열기";
+    menuToggle.setAttribute("aria-expanded", "false");
+  });
+});
 
 // 사전 신청: 저장 여부와 결과를 알림 설정과 같은 방식으로 바꿉니다.
 const subscribeTitle = "사전 신청";
@@ -412,6 +467,9 @@ askEmail.addEventListener("input", function () {
 const myQuestionsMessage = document.querySelector("#myQuestionsMessage");
 const myQuestionsEmpty = document.querySelector("#myQuestionsEmpty");
 const myQuestionsList = document.querySelector("#myQuestionsList");
+const myQuestionsEmptyText = myQuestionsEmpty.querySelector("p");
+const myQuestionsEmptyLink = myQuestionsEmpty.querySelector("a");
+myQuestionsEmptyText.dataset.text = myQuestionsEmptyText.textContent;
 const MY_QUESTIONS_KEY = "mureobot-my-questions";
 const SAVE_DELAY = 1000;
 const myQuestions = [];
@@ -466,13 +524,36 @@ function saveMyQuestion(data) {
   }, SAVE_DELAY);
 }
 
+// 10주차: 선택한 필터에 맞는 질문만 돌려줍니다.
+function getVisibleQuestions() {
+  if (currentFilter === "cancelled") {
+    return myQuestions.filter(function (item) {
+      return item.status === "취소됨";
+    });
+  }
+  if (currentFilter === "active") {
+    return myQuestions.filter(function (item) {
+      return item.status !== "취소됨";
+    });
+  }
+  return myQuestions;
+}
+
 function renderMyQuestions() {
-  const isEmpty = myQuestions.length === 0;
+  const visibleQuestions = getVisibleQuestions();
+  const isEmpty = visibleQuestions.length === 0;
+  const isFiltered = myQuestions.length > 0;
+  myQuestionsList.innerHTML = "";
   myQuestionsEmpty.hidden = !isEmpty;
   myQuestionsList.hidden = isEmpty;
-  myQuestionsList.innerHTML = "";
 
-  myQuestions.forEach(function (item) {
+  // 전체가 비었으면 처음 안내를, 필터 결과만 비었으면 다른 상태를 고르도록 안내합니다.
+  myQuestionsEmptyText.textContent = isFiltered
+    ? "선택한 상태의 질문이 없어요. 다른 상태를 선택해 보세요."
+    : myQuestionsEmptyText.dataset.text;
+  myQuestionsEmptyLink.hidden = isFiltered;
+
+  visibleQuestions.forEach(function (item) {
     const isCanceled = item.status === "취소됨";
     const li = document.createElement("li");
     li.className = "my-question-item";
