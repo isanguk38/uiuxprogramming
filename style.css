@@ -15,6 +15,24 @@ a {
   text-decoration: none;
 }
 
+/* 11주차: 초점 표시 */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #5b50c8;
+  outline-offset: 2px;
+}
+
+body.dark a:focus-visible,
+body.dark button:focus-visible,
+body.dark input:focus-visible,
+body.dark select:focus-visible,
+body.dark textarea:focus-visible {
+  outline-color: #b9b4ef;
+}
+
 .site-header,
 main,
 .site-footer {
@@ -97,11 +115,6 @@ h3 {
   background-color: #ebe9ff;
 }
 
-.main-nav a:focus {
-  outline: 3px solid #b9b4ef;
-  outline-offset: 3px;
-}
-
 .main-nav a.is-current,
 body.dark .main-nav a.is-current {
   color: #4038a5;
@@ -124,11 +137,6 @@ body.dark .main-nav a.is-current {
 
 .menu-toggle:hover {
   background-color: #ebe9ff;
-}
-
-.menu-toggle:focus {
-  outline: 3px solid #b9b4ef;
-  outline-offset: 3px;
 }
 
 body.dark .menu-toggle {
@@ -221,15 +229,13 @@ input[type="email"] {
   width: auto;
   margin-top: 0;
   padding: 12px 14px;
-  border: 1px solid #bfc1d1;
+  border: 1px solid #8a8d9c;
   border-radius: 8px;
   font: inherit;
 }
 
 input[type="email"]:focus {
   border-color: #5b50c8;
-  outline: 3px solid #d9d6ff;
-  outline-offset: 2px;
 }
 
 .primary-button {
@@ -250,11 +256,6 @@ input[type="email"]:focus {
   background-color: #4038a5;
 }
 
-.primary-button:focus {
-  outline: 3px solid #b9b4ef;
-  outline-offset: 3px;
-}
-
 .primary-button:active {
   transform: translateY(1px);
 }
@@ -262,7 +263,7 @@ input[type="email"]:focus {
 .site-footer {
   padding-top: 24px;
   padding-bottom: 48px;
-  color: #747786;
+  color: #5e6272;
   font-size: 14px;
 }
 
@@ -315,7 +316,7 @@ input[type="email"]:focus {
 
 #startButton:disabled {
   color: #ffffff;
-  background-color: #a8a8b2;
+  background-color: #6b6c7c;
   cursor: not-allowed;
 }
 
@@ -478,7 +479,7 @@ body.dark .my-question-item {
 .primary-button:disabled,
 .primary-button:disabled:hover {
   color: #ffffff;
-  background-color: #a8a8b2;
+  background-color: #6b6c7c;
   cursor: not-allowed;
   transform: none;
 }
@@ -525,7 +526,7 @@ body.dark .my-question-item {
   width: 100%;
   max-width: 100%;
   padding: 12px 14px;
-  border: 1px solid #bfc1d1;
+  border: 1px solid #8a8d9c;
   border-radius: 8px;
   color: inherit;
   font: inherit;
@@ -540,8 +541,6 @@ body.dark .my-question-item {
 .ask-step textarea:focus,
 .ask-step select:focus {
   border-color: #5b50c8;
-  outline: 3px solid #d9d6ff;
-  outline-offset: 2px;
 }
 
 .ask-help {
@@ -590,12 +589,6 @@ body.dark .my-question-item {
   color: #9d2439;
   font-size: 14px;
   font-weight: 700;
-}
-
-.ask-step input:focus-visible,
-.ask-step textarea:focus-visible,
-.ask-step select:focus-visible {
-  outline: 3px solid #89a7ff;
 }
 
 .ask-field.is-valid input,
@@ -674,11 +667,6 @@ body.dark .my-question-item {
   background-color: #ebe9ff;
 }
 
-.secondary-button:focus {
-  outline: 3px solid #b9b4ef;
-  outline-offset: 3px;
-}
-
 .ask-summary {
   display: grid;
   grid-template-columns: 120px 1fr;
@@ -708,7 +696,7 @@ body.dark .ask-step input,
 body.dark .ask-step textarea,
 body.dark .ask-step select,
 body.dark .secondary-button {
-  border-color: #6b6c7c;
+  border-color: #8a8d9c;
   color: #f4f4f8;
   background-color: #20212a;
 }
@@ -831,15 +819,14 @@ body.dark .ask-progress {
   background-color: #ebe9ff;
 }
 
-.filter-button:focus {
-  outline: 3px solid #b9b4ef;
-  outline-offset: 3px;
-}
-
 .filter-button.is-active,
 .filter-button.is-active:hover {
   color: #ffffff;
   background-color: #5b50c8;
+}
+
+.filter-button.is-active::before {
+  content: "✓ ";
 }
 
 body.dark .filter-button {
@@ -932,7 +919,7 @@ body.dark .filter-button.is-active {
 }
 
 .my-question-item.is-canceled .my-question-text {
-  color: #747786;
+  color: #5e6272;
   text-decoration: line-through;
 }
 

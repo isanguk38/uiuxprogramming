@@ -586,6 +586,7 @@ function renderMyQuestions() {
       cancelButton.className = "secondary-button";
       cancelButton.type = "button";
       cancelButton.textContent = "접수 취소";
+      cancelButton.setAttribute("aria-label", "'" + item.question + "' 질문 접수 취소");
       cancelButton.dataset.id = item.id;
       li.append(cancelButton);
     }
