@@ -14,7 +14,7 @@ function updateCurrentNav() {
     link.classList.toggle("is-current", isCurrent);
 
     if (isCurrent) {
-      link.setAttribute("aria-current", "page");
+      link.setAttribute("aria-current", "location");
     } else {
       link.removeAttribute("aria-current");
     }
@@ -122,38 +122,50 @@ themeButton.addEventListener("click", handleThemeClick);
 userNameInput.addEventListener("input", handleUserNameInput);
 agreeCheck.addEventListener("change", handleAgreeChange);
 
-const tabs = document.querySelectorAll(".tab");
-const panels = document.querySelectorAll(".panel");
+// 12주차: 탭 그룹마다 같은 함수로 선택 상태와 키보드 이동을 연결합니다.
+function setupTabs(tablist) {
+  const tabs = tablist.querySelectorAll('[role="tab"]');
 
-function resetTabsAndPanels() {
-  tabs.forEach(function (tab) {
-    tab.classList.remove("is-active");
-    tab.setAttribute("aria-selected", "false");
+  function activateTab(selectedTab) {
+    tabs.forEach(function (tab) {
+      const isSelected = tab === selectedTab;
+      const panel = document.querySelector(tab.dataset.target);
+      tab.classList.toggle("is-active", isSelected);
+      tab.setAttribute("aria-selected", String(isSelected));
+      tab.tabIndex = isSelected ? 0 : -1;
+      panel.classList.toggle("is-active", isSelected);
+      panel.hidden = !isSelected;
+    });
+    selectedTab.focus();
+  }
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () {
+      activateTab(tab);
+    });
+
+    tab.addEventListener("keydown", function (event) {
+      let nextIndex = null;
+      if (event.key === "ArrowRight") {
+        nextIndex = (index + 1) % tabs.length;
+      } else if (event.key === "ArrowLeft") {
+        nextIndex = (index - 1 + tabs.length) % tabs.length;
+      } else if (event.key === "Home") {
+        nextIndex = 0;
+      } else if (event.key === "End") {
+        nextIndex = tabs.length - 1;
+      }
+
+      if (nextIndex === null) {
+        return;
+      }
+      event.preventDefault();
+      activateTab(tabs[nextIndex]);
+    });
   });
-
-  panels.forEach(function (panel) {
-    panel.classList.remove("is-active");
-    panel.hidden = true;
-  });
 }
 
-function activateTab(clickedTab) {
-  const targetSelector = clickedTab.dataset.target;
-  const targetPanel = document.querySelector(targetSelector);
-  clickedTab.classList.add("is-active");
-  clickedTab.setAttribute("aria-selected", "true");
-  targetPanel.classList.add("is-active");
-  targetPanel.hidden = false;
-}
-
-function handleTabClick(event) {
-  resetTabsAndPanels();
-  activateTab(event.currentTarget);
-}
-
-tabs.forEach(function (tab) {
-  tab.addEventListener("click", handleTabClick);
-});
+document.querySelectorAll(".tabs").forEach(setupTabs);
 
 // 7주차 사용자 흐름: 안내 확인 → 질문 작성 → 분야 선택 → 내용 확인 → 접수 완료
 // 9주차: 흐름 전체를 하나의 form으로 묶고 입력 상태·검증·제출 결과를 표시합니다.
@@ -554,64 +566,133 @@ function renderMyQuestions() {
   myQuestionsEmptyLink.hidden = isFiltered;
 
   visibleQuestions.forEach(function (item) {
-    const isCanceled = item.status === "취소됨";
-    const li = document.createElement("li");
-    li.className = "my-question-item";
-    li.classList.toggle("is-canceled", isCanceled);
-
-    const info = document.createElement("div");
-    info.className = "my-question-info";
-
-    const status = document.createElement("span");
-    status.className = "my-question-status";
-    status.textContent = item.status;
-
-    const category = document.createElement("strong");
-    category.textContent = item.category;
-
-    const question = document.createElement("p");
-    question.className = "my-question-text";
-    question.textContent = item.question;
-
-    const name = document.createElement("p");
-    name.className = "my-question-name";
-    name.textContent = item.name + "님의 질문";
-
-    info.append(status, category, question, name);
-    li.append(info);
-
-    // 접수된 질문만 취소할 수 있습니다.
-    if (!isCanceled) {
-      const cancelButton = document.createElement("button");
-      cancelButton.className = "secondary-button";
-      cancelButton.type = "button";
-      cancelButton.textContent = "접수 취소";
-      cancelButton.setAttribute("aria-label", "'" + item.question + "' 질문 접수 취소");
-      cancelButton.dataset.id = item.id;
-      li.append(cancelButton);
-    }
-
-    myQuestionsList.append(li);
+    myQuestionsList.append(createQuestionCard(item));
   });
 }
 
+// 12주차: 질문 카드 하나를 만듭니다.
+function createQuestionCard(item) {
+  const isCanceled = item.status === "취소됨";
+  const li = document.createElement("li");
+  li.className = "my-question-item";
+  li.classList.toggle("is-canceled", isCanceled);
+
+  const info = document.createElement("div");
+  info.className = "my-question-info";
+
+  const status = document.createElement("span");
+  status.className = "my-question-status";
+  status.textContent = item.status;
+
+  const category = document.createElement("strong");
+  category.textContent = item.category;
+
+  const question = document.createElement("p");
+  question.className = "my-question-text";
+  question.textContent = item.question;
+
+  const name = document.createElement("p");
+  name.className = "my-question-name";
+  name.textContent = item.name + "님의 질문";
+
+  info.append(status, category, question, name);
+
+  const actions = document.createElement("div");
+  actions.className = "my-question-actions";
+
+  const openButton = document.createElement("button");
+  openButton.className = "secondary-button";
+  openButton.type = "button";
+  openButton.textContent = "내용 보기";
+  openButton.setAttribute("aria-label", "'" + item.question + "' 질문 내용 보기");
+  openButton.dataset.action = "open";
+  openButton.dataset.id = item.id;
+  actions.append(openButton);
+
+  // 접수된 질문만 취소할 수 있습니다.
+  if (!isCanceled) {
+    const cancelButton = document.createElement("button");
+    cancelButton.className = "secondary-button";
+    cancelButton.type = "button";
+    cancelButton.textContent = "접수 취소";
+    cancelButton.setAttribute("aria-label", "'" + item.question + "' 질문 접수 취소");
+    cancelButton.dataset.action = "cancel";
+    cancelButton.dataset.id = item.id;
+    actions.append(cancelButton);
+  }
+
+  li.append(info, actions);
+  return li;
+}
+
+// 12주차: 모달 열기·닫기는 공통 함수로 처리합니다.
+const questionDialog = document.querySelector("#questionDialog");
+let modalOpener = null;
+
+function openModal(dialog, opener) {
+  modalOpener = opener;
+  dialog.showModal();
+  dialog.querySelector("[data-modal-close]").focus();
+}
+
+function closeModal(dialog) {
+  dialog.close();
+}
+
+// Esc로 닫아도 close 이벤트가 생기므로 여기서 초점을 돌려줍니다.
+document.querySelectorAll("dialog").forEach(function (dialog) {
+  dialog.addEventListener("close", function () {
+    if (modalOpener !== null && document.body.contains(modalOpener)) {
+      modalOpener.focus();
+    }
+    modalOpener = null;
+  });
+});
+
+document.addEventListener("click", function (event) {
+  const closeButton = event.target.closest("[data-modal-close]");
+  if (closeButton !== null) {
+    closeModal(closeButton.closest("dialog"));
+  }
+});
+
+function showQuestionDetail(item, opener) {
+  document.querySelector("#dialogName").textContent = item.name;
+  document.querySelector("#dialogCategory").textContent = item.category;
+  document.querySelector("#dialogQuestion").textContent = item.question;
+  document.querySelector("#dialogReply").textContent = item.email
+    ? "화면에서 확인 + 이메일(" + item.email + ")"
+    : "화면에서 확인";
+  document.querySelector("#dialogStatus").textContent = item.status;
+  openModal(questionDialog, opener);
+}
+
 function handleMyQuestionsClick(event) {
-  const cancelButton = event.target.closest("button[data-id]");
-  if (cancelButton === null) {
+  const button = event.target.closest("button[data-action]");
+  if (button === null) {
     return;
   }
 
   const item = myQuestions.find(function (question) {
-    return question.id === Number(cancelButton.dataset.id);
+    return question.id === Number(button.dataset.id);
   });
-  if (item === undefined || item.status !== "접수됨") {
+  if (item === undefined) {
+    return;
+  }
+
+  if (button.dataset.action === "open") {
+    showQuestionDetail(item, button);
+    return;
+  }
+
+  if (button.dataset.action !== "cancel" || item.status !== "접수됨") {
     return;
   }
 
   const agreed = window.confirm("'" + item.question + "' 질문의 접수를 취소할까요?");
   if (agreed === false) {
     myQuestionsMessage.textContent = "접수를 유지했습니다. 물어봇이 이 질문에 계속 답변을 준비합니다.";
-    cancelButton.focus();
+    button.focus();
     return;
   }
 

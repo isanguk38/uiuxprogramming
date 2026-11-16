@@ -54,38 +54,38 @@
 
       <div class="tabs" role="tablist" aria-label="서비스 정보 선택">
         <button id="tab-intro" class="tab is-active" type="button"
-          role="tab" aria-selected="true"
+          role="tab" aria-selected="true" tabindex="0"
           aria-controls="panel-intro" data-target="#panel-intro">
           서비스 소개
         </button>
 
         <button id="tab-guide" class="tab" type="button"
-          role="tab" aria-selected="false"
+          role="tab" aria-selected="false" tabindex="-1"
           aria-controls="panel-guide" data-target="#panel-guide">
           이용 방법
         </button>
 
         <button id="tab-question" class="tab" type="button"
-          role="tab" aria-selected="false"
+          role="tab" aria-selected="false" tabindex="-1"
           aria-controls="panel-question" data-target="#panel-question">
           자주 묻는 질문
         </button>
       </div>
 
       <div id="panel-intro" class="panel is-active" role="tabpanel"
-        aria-labelledby="tab-intro">
+        aria-labelledby="tab-intro" tabindex="0">
         <h3>서비스 소개</h3>
         <p>물어봇은 24시간 답변하며, 학교 공지와 학사 규정에서 근거를 찾아 평소 말투로 한 질문에도 알려 줍니다.</p>
       </div>
 
       <div id="panel-guide" class="panel" role="tabpanel"
-        aria-labelledby="tab-guide" hidden>
+        aria-labelledby="tab-guide" tabindex="0" hidden>
         <h3>이용 방법</h3>
         <p>궁금한 점을 평소 말투로 입력하면 물어봇이 관련 공지를 찾아 답변을 보여 줍니다.</p>
       </div>
 
       <div id="panel-question" class="panel" role="tabpanel"
-        aria-labelledby="tab-question" hidden>
+        aria-labelledby="tab-question" tabindex="0" hidden>
         <h3>자주 묻는 질문</h3>
         <p>물어봇의 답변이 최종 결정인가요? 아니요, 정확한 내용은 담당 부서에서 한 번 더 확인해야 합니다.</p>
       </div>
@@ -270,6 +270,25 @@
       </div>
 
       <ul id="myQuestionsList" class="my-questions-list" hidden></ul>
+
+      <dialog id="questionDialog" class="modal" aria-labelledby="questionDialogTitle">
+        <h3 id="questionDialogTitle">질문 내용</h3>
+        <dl class="ask-summary">
+          <dt>이름</dt>
+          <dd id="dialogName"></dd>
+          <dt>질문 분야</dt>
+          <dd id="dialogCategory"></dd>
+          <dt>궁금한 점</dt>
+          <dd id="dialogQuestion"></dd>
+          <dt>답변 받는 방법</dt>
+          <dd id="dialogReply"></dd>
+          <dt>상태</dt>
+          <dd id="dialogStatus"></dd>
+        </dl>
+        <div class="ask-actions">
+          <button class="secondary-button" type="button" data-modal-close>닫기</button>
+        </div>
+      </dialog>
     </section>
 
     <section id="steps">
