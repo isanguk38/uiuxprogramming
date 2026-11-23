@@ -1045,3 +1045,46 @@ body.dark .modal {
     font-size: 14px;
   }
 }
+
+/* 13주차: 작성 중 내용 임시 보관 */
+.draft-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: #f4f3ff;
+}
+
+.draft-notice p {
+  margin: 0;
+}
+
+.draft-notice:has(p:empty) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.draft-notice button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.draft-notice button[hidden] {
+  display: none;
+}
+
+body.dark .draft-notice {
+  border-color: #50515f;
+  background-color: #2d2e38;
+}
+
+@media (max-width: 900px) {
+  .draft-notice {
+    flex-wrap: wrap;
+  }
+}

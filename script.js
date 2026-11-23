@@ -191,12 +191,18 @@ const askStepNames = ["질문 작성", "분야 선택", "내용 확인"];
 const QUESTION_MIN_LENGTH = 10;
 let currentAskStep = 1;
 
+// 13주차: 작성 중 내용 임시 보관
+const DRAFT_KEY = "mureobot-ask-draft-v1";
+const draftStatus = document.querySelector("#draftStatus");
+const draftDiscard = document.querySelector("#draftDiscard");
+const draftDiscardHelp = document.querySelector("#draftDiscardHelp");
+
 // 도움말의 처음 문구를 저장해 두었다가, 조건을 충족하지 않으면 다시 보여 줍니다.
 document.querySelectorAll(".ask-field .ask-help").forEach(function (help) {
   help.dataset.help = help.textContent;
 });
 
-function showAskStep(step) {
+function showAskStep(step, save = true) {
   currentAskStep = step;
   askSteps.forEach(function (item) {
     item.hidden = Number(item.dataset.step) !== step;
@@ -204,6 +210,9 @@ function showAskStep(step) {
   askProgress.textContent = step <= 3
     ? step + " / 3 · " + askStepNames[step - 1]
     : "접수 완료";
+  if (save && step <= 3) {
+    saveDraft();
+  }
 }
 
 // 입력 조건: 문제가 있으면 수정 방법을 담은 문장을, 없으면 빈 문자열을 돌려줍니다.
@@ -362,15 +371,19 @@ function handleAskNext2() {
     return;
   }
 
+  updateSummary();
+  setSubmitState("idle");
+  showAskStep(3);
+  askComplete.focus();
+}
+
+function updateSummary() {
   summaryName.textContent = askName.value.trim();
   summaryCategory.textContent = askCategory.value;
   summaryQuestion.textContent = askQuestion.value.trim();
   summaryReply.textContent = askEmailCheck.checked
     ? "화면에서 확인 + 이메일(" + askEmail.value.trim() + ")"
     : "화면에서 확인";
-  setSubmitState("idle");
-  showAskStep(3);
-  askComplete.focus();
 }
 
 const submitMessages = {
@@ -385,6 +398,7 @@ function setSubmitState(state) {
   askForm.setAttribute("aria-busy", String(isLoading));
   askComplete.disabled = isLoading;
   askBack3.disabled = isLoading;
+  draftDiscard.disabled = isLoading;
   if (isLoading) {
     askComplete.textContent = "보내는 중…";
   } else if (state === "error") {
@@ -432,6 +446,7 @@ function handleAskSubmit(event) {
 }
 
 function handleAskRestart() {
+  clearDraft();
   askForm.reset();
   [askName, askQuestion, askCategory, askEmail].forEach(clearFieldError);
   updateTextField(askName, getNameError);
@@ -472,6 +487,120 @@ askQuestion.addEventListener("input", function () {
 });
 askEmail.addEventListener("input", function () {
   updateTextField(askEmail, getEmailError);
+});
+
+// 13주차: 새로고침해도 작성 중인 질문을 이어서 쓸 수 있게 합니다.
+function getDraftValues() {
+  return {
+    name: askName.value,
+    question: askQuestion.value,
+    category: askCategory.value,
+    emailReply: askEmailCheck.checked,
+    email: askEmail.value,
+    step: currentAskStep,
+  };
+}
+
+function hasDraftInput(draft) {
+  return draft.name.trim() !== ""
+    || draft.question.trim() !== ""
+    || draft.category !== ""
+    || draft.emailReply;
+}
+
+function saveDraft() {
+  const draft = getDraftValues();
+  if (!hasDraftInput(draft)) {
+    clearDraft();
+    return;
+  }
+
+  let message = "작성 내용을 임시 보관했어요.";
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch (error) {
+    message = "작성 내용을 임시 보관하지 못했어요. 새로고침하면 작성 내용이 사라질 수 있어요.";
+  }
+  if (draftStatus.textContent !== message) {
+    draftStatus.textContent = message;
+  }
+}
+
+function readDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+    if (draft === null || typeof draft.name !== "string") {
+      return null;
+    }
+    return draft;
+  } catch (error) {
+    return null;
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch (error) {
+    // 저장소를 쓸 수 없으면 지울 내용도 없습니다.
+  }
+  draftDiscard.hidden = true;
+  draftDiscardHelp.hidden = true;
+  draftStatus.textContent = "";
+}
+
+function restoreDraft() {
+  const draft = readDraft();
+  if (draft === null) {
+    return;
+  }
+
+  askName.value = String(draft.name).slice(0, 10);
+  askQuestion.value = String(draft.question || "").slice(0, 200);
+  const categories = Array.from(askCategory.options).map(function (option) {
+    return option.value;
+  });
+  askCategory.value = categories.includes(draft.category) ? draft.category : "";
+  askEmailCheck.checked = draft.emailReply === true;
+  setEmailFieldOpen(askEmailCheck.checked);
+  askEmail.value = askEmailCheck.checked ? String(draft.email || "") : "";
+
+  updateTextField(askName, getNameError);
+  updateTextField(askQuestion, getQuestionError);
+  if (askEmailCheck.checked) {
+    updateTextField(askEmail, getEmailError);
+  } else {
+    setFieldValid(askEmail, false);
+  }
+  askEtcHelp.hidden = askCategory.value !== "기타";
+
+  // 저장된 단계라도 앞 단계 조건을 충족하지 않으면 그 단계부터 다시 씁니다.
+  let step = Number.isInteger(draft.step) && draft.step >= 1 && draft.step <= 3 ? draft.step : 1;
+  if (step >= 2 && (getNameError() !== "" || getQuestionError() !== "")) {
+    step = 1;
+  }
+  if (step === 3 && (getCategoryError() !== "" || getEmailError() !== "")) {
+    step = 2;
+  }
+  if (step === 3) {
+    updateSummary();
+  }
+
+  askForm.hidden = false;
+  showAskStep(step, false);
+  draftStatus.textContent = "작성 내용을 불러왔어요. " + step + "단계부터 이어서 작성하세요.";
+  draftDiscard.hidden = false;
+  draftDiscardHelp.hidden = false;
+}
+
+askForm.addEventListener("input", saveDraft);
+askForm.addEventListener("change", saveDraft);
+draftDiscard.addEventListener("click", function () {
+  if (askForm.getAttribute("aria-busy") === "true") {
+    return;
+  }
+  handleAskRestart();
+  draftStatus.textContent = "처음부터 입력할 수 있어요.";
 });
 
 // 중간고사 새 기능: 내 질문 목록과 접수 취소
@@ -529,6 +658,7 @@ function saveMyQuestion(data) {
     myQuestions.push(item);
     nextQuestionId += 1;
     myQuestionsMessage.textContent = "질문이 내 질문 목록에 추가되었습니다.";
+    clearDraft();
     renderMyQuestions();
     setSubmitState("idle");
     showAskStep(4);
@@ -709,3 +839,4 @@ function handleMyQuestionsClick(event) {
 
 myQuestionsList.addEventListener("click", handleMyQuestionsClick);
 loadMyQuestions();
+restoreDraft();
