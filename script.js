@@ -586,6 +586,9 @@ function restoreDraft() {
     updateSummary();
   }
 
+  // 14주차: 질문 영역은 안내 확인 뒤에 열리므로 확인 상태도 맞춥니다.
+  agreeCheck.checked = true;
+  handleAgreeChange();
   askForm.hidden = false;
   showAskStep(step, false);
   draftStatus.textContent = "작성 내용을 불러왔어요. " + step + "단계부터 이어서 작성하세요.";
@@ -659,6 +662,13 @@ function saveMyQuestion(data) {
     nextQuestionId += 1;
     myQuestionsMessage.textContent = "질문이 내 질문 목록에 추가되었습니다.";
     clearDraft();
+    // 14주차: 저장한 질문이 보이도록 '접수됨' 필터로 바꿉니다.
+    currentFilter = "active";
+    filterButtons.forEach(function (button) {
+      const isActive = button.dataset.filter === "active";
+      button.classList.toggle("is-active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
     renderMyQuestions();
     setSubmitState("idle");
     showAskStep(4);
