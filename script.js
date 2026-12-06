@@ -313,6 +313,13 @@ function handleStartClick() {
   if (agreeCheck.checked === false) {
     return;
   }
+  // 이미 작성 중이면 단계를 그대로 두고 지금 단계로 이동합니다.
+  if (askForm.hidden === false && currentAskStep <= 3) {
+    const stepFocus = [askName, askCategory, askComplete];
+    askForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    stepFocus[currentAskStep - 1].focus();
+    return;
+  }
   askForm.hidden = false;
   showAskStep(1);
   askForm.scrollIntoView({ behavior: "smooth", block: "start" });
